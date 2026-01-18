@@ -1,0 +1,182 @@
+
+import React, { useState, useMemo } from 'react';
+
+interface CommunityViewProps {
+  onNavigate: (view: any, payload?: any) => void;
+  onAuthRequired: () => void;
+  isLoggedIn: boolean;
+}
+
+const PEAK_WEATHER = [
+  { name: "Everest", alt: "8848m", temp: "-32°C", wind: "45km/h", status: "Warning" },
+  { name: "K2", alt: "8611m", temp: "-38°C", wind: "20km/h", status: "Optimal" },
+  { name: "Mont Blanc", alt: "4810m", temp: "-12°C", wind: "10km/h", status: "Clear" },
+];
+
+const INITIAL_POSTS = [
+  {
+    id: 1,
+    user: "Elena Rossi",
+    avatar: "https://picsum.photos/100/100?random=10",
+    image: "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&q=80&w=1200",
+    content: "本季最后的登顶！艾格峰北壁极具挑战性，但回报丰厚。#艾格峰 #登山",
+    likes: 432,
+    location: "Eiger, Switzerland",
+  },
+  {
+    id: 2,
+    user: "Kenji Tanaka",
+    avatar: "https://picsum.photos/100/100?random=12",
+    image: "https://images.unsplash.com/photo-1516592673814-189c0513fd5c?auto=format&fit=crop&q=80&w=1200",
+    content: "今天的富士山日出。空气清新，能见度近乎完美。",
+    likes: 891,
+    location: "Mount Fuji, Japan",
+  },
+  {
+    id: 3,
+    user: "Sky Walker",
+    avatar: "https://picsum.photos/100/100?random=15",
+    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80&w=1200",
+    content: "在海拔 6000 米处露营，星空触手可及。这是属于我们的时刻。",
+    likes: 1250,
+    location: "Himalayas",
+  }
+];
+
+const CommunityView: React.FC<CommunityViewProps> = ({ onNavigate, onAuthRequired, isLoggedIn }) => {
+  const [posts] = useState(INITIAL_POSTS);
+  const [sortMode, setSortMode] = useState<'latest' | 'trending'>('latest');
+
+  const sortedPosts = useMemo(() => {
+    return [...posts].sort((a, b) => sortMode === 'trending' ? b.likes - a.likes : b.id - a.id);
+  }, [posts, sortMode]);
+
+  return (
+    <div className="relative py-40 px-6 lg:px-24 max-w-[1800px] mx-auto z-10 space-y-48">
+      
+      {/* 头部：大面积呼吸感排版 */}
+      <div className="flex flex-col lg:flex-row items-end justify-between reveal-on-scroll">
+        <div className="max-w-3xl">
+          <p className="text-accent text-[10px] font-black uppercase tracking-[0.8em] mb-10">Live Expedition Chronicle</p>
+          <h2 className="text-[12vw] lg:text-[10rem] font-black font-display italic uppercase tracking-tighter leading-[0.8]">
+            THE <br/> <span className="text-white/20">VOICE</span>
+          </h2>
+        </div>
+        <div className="mt-20 lg:mt-0 flex flex-col items-end gap-8">
+          <div className="flex gap-2 p-1.5 bg-white/5 backdrop-blur-2xl rounded-2xl">
+            <button 
+              onClick={() => setSortMode('latest')}
+              className={`px-10 py-4 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${sortMode === 'latest' ? 'bg-white text-black' : 'text-zinc-500 hover:text-white'}`}
+            >
+              Latest
+            </button>
+            <button 
+              onClick={() => setSortMode('trending')}
+              className={`px-10 py-4 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${sortMode === 'trending' ? 'bg-white text-black' : 'text-zinc-500 hover:text-white'}`}
+            >
+              Trending
+            </button>
+          </div>
+          <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest italic text-right">
+            Synchronized with <br/> global satellite nodes
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-col lg:flex-row gap-40">
+        {/* 帖子卡片：无边框设计，靠阴影和间距区分 */}
+        <div className="flex-1 space-y-60">
+          {sortedPosts.map((post, idx) => (
+            <div 
+              key={post.id} 
+              onClick={() => onNavigate('post-detail', post)}
+              className="reveal-on-scroll group cursor-pointer"
+            >
+              <div className="relative aspect-[21/9] rounded-[3rem] overflow-hidden mb-16 shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)]">
+                <img 
+                  src={post.image} 
+                  alt="Expedition" 
+                  className="w-full h-full object-cover transition-transform duration-[5s] ease-out group-hover:scale-110" 
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
+                
+                <div className="absolute top-10 right-10 flex gap-4">
+                  <div className="px-5 py-2 glass-premium rounded-full text-[8px] font-black uppercase tracking-widest">Alpine High</div>
+                </div>
+
+                <div className="absolute bottom-12 left-12 flex items-center gap-8">
+                  <div className="size-20 rounded-3xl overflow-hidden border border-white/20 shadow-2xl group-hover:rotate-6 transition-transform">
+                    <img src={post.avatar} className="w-full h-full object-cover" />
+                  </div>
+                  <div>
+                    <h4 className="text-2xl font-black uppercase tracking-tighter text-white">{post.user}</h4>
+                    <p className="text-[11px] font-bold text-accent uppercase tracking-[0.4em]">{post.location}</p>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="max-w-4xl px-4">
+                <h3 className="text-4xl lg:text-5xl font-medium text-zinc-300 leading-[1.2] mb-12 group-hover:text-white transition-all duration-700">
+                  {post.content}
+                </h3>
+                <div className="flex items-center gap-12">
+                  <div className="flex items-center gap-8 text-[11px] font-black uppercase tracking-[0.2em] text-zinc-600">
+                    <span className="flex items-center gap-3 hover:text-red-500 transition-colors">
+                      <span className="material-symbols-outlined text-lg">favorite</span> {post.likes}
+                    </span>
+                    <span className="flex items-center gap-3 hover:text-accent transition-colors">
+                      <span className="material-symbols-outlined text-lg">chat_bubble</span> 32
+                    </span>
+                  </div>
+                  <div className="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent" />
+                  <span className="text-[9px] font-black uppercase tracking-[0.8em] text-accent opacity-0 group-hover:opacity-100 group-hover:translate-x-4 transition-all">Explore Record</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* 侧边栏：模块化玻璃拟态，无分割线 */}
+        <div className="w-full lg:w-[450px] space-y-40">
+          <div className="reveal-on-scroll glass-premium p-12 rounded-[3rem]">
+            <h3 className="text-[11px] font-black uppercase tracking-[0.8em] text-zinc-500 mb-16">Global Observatory</h3>
+            <div className="space-y-16">
+              {PEAK_WEATHER.map((peak, idx) => (
+                <div key={idx} className="group relative">
+                  <div className="flex justify-between items-end mb-6">
+                    <div>
+                      <h4 className="text-2xl font-black uppercase italic group-hover:text-accent transition-all group-hover:translate-x-2">{peak.name}</h4>
+                      <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest">{peak.alt}</p>
+                    </div>
+                    <span className="text-4xl font-black font-display italic text-white/40 group-hover:text-white transition-colors">{peak.temp}</span>
+                  </div>
+                  <div className="flex items-center gap-6 text-[10px] font-black uppercase tracking-widest text-zinc-500">
+                    <span className="flex items-center gap-3"><span className="material-symbols-outlined text-sm text-accent">air</span> {peak.wind}</span>
+                    <div className="h-px flex-1 bg-white/5" />
+                    <span className={peak.status === 'Optimal' ? 'text-cyan-400' : 'text-amber-500'}>{peak.status}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="reveal-on-scroll relative group">
+            <div className="absolute inset-0 bg-accent blur-[80px] opacity-10 group-hover:opacity-20 transition-opacity" />
+            <div className="relative bg-white p-16 rounded-[3rem] text-black overflow-hidden shadow-2xl">
+              <h3 className="text-4xl font-black font-display italic uppercase mb-6 leading-[0.9]">Summit <br/> Privilege</h3>
+              <p className="text-[11px] font-bold opacity-40 uppercase mb-12 tracking-widest">Global Elite Access</p>
+              <button className="magnetic-btn w-full py-6 bg-black text-white text-[10px] font-black uppercase tracking-[0.4em] shadow-2xl">Apply Certification</button>
+              
+              <div className="absolute -bottom-16 -right-16 opacity-[0.05] group-hover:scale-125 transition-transform duration-[4s]">
+                 <span className="material-symbols-outlined text-[20rem]">verified</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+};
+
+export default CommunityView;
